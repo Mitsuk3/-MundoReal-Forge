@@ -17,6 +17,24 @@ jobs:
         run: |
           curl -fL --retry 3 https://services.gradle.org/distributions/gradle-2.14.1-bin.zip -o /tmp/gradle.zip
           unzip -q /tmp/gradle.zip -d /tmp
+      - name: Corrigir URLs antigas do ForgeGradle
+        working-directory: MundoReal_Forge_1_7_10
+        run: |
+          python3 - <<'PYFIX'
+          import json, urllib.request
+          def get(url):
+              with urllib.request.urlopen(url, timeout=60) as r:
+                  return json.load(r)
+          manifest = get('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json')
+          meta = get(next(v['url'] for v in manifest['versions'] if v['id'] == '1.7.10'))
+          with open('build.gradle', 'a') as f:
+              f.write('\n')
+              for side in ('client', 'server'):
+                  url = meta['downloads'][side]['url']
+                  task = 'download' + side.capitalize()
+                  f.write("tasks.matching { it.name == '%s' }.all { t -> t.doFirst { t.setUrl('%s') } }\n" % (task, url))
+                  print(task, url)
+          PYFIX
       - name: Compilar
         working-directory: MundoReal_Forge_1_7_10
         run: /tmp/gradle-2.14.1/bin/gradle setupCIWorkspace build --stacktrace --no-daemon
