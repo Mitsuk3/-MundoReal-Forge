@@ -33,7 +33,7 @@ jobs:
                   url = meta['downloads'][side]['url']
                   task = 'download' + side.capitalize()
                   # ForgeGradle 1.2 uses downloadClient/downloadServer or downloadClientJar/downloadServerJar.
-                  f.write("afterEvaluate { tasks.matching { it.name in ['%s', '%sJar'] }.all { t -> t.actions.clear(); t.doLast { def dest = t.outputs.files.singleFile; dest.parentFile.mkdirs(); new URL('%s').withInputStream { input -> dest.withOutputStream { out -> out << input } } } } } }\n" % (task, task, url))
+                  f.write("afterEvaluate { tasks.matching { it.name in ['%s', '%sJar'] }.all { t -> t.actions.clear(); t.doLast { def dest = t.outputs.files.singleFile; dest.parentFile.mkdirs(); new URL('%s').withInputStream { input -> dest.withOutputStream { out -> out << input } } } } }\n" % (task, task, url))
                   print(task, url)
           PYFIX
       - name: Compilar
@@ -44,4 +44,3 @@ jobs:
           name: MundoReal-JAR
           path: MundoReal_Forge_1_7_10/build/libs/*.jar
           if-no-files-found: error
-
