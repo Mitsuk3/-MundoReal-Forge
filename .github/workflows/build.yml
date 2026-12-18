@@ -35,6 +35,10 @@ jobs:
                   # ForgeGradle 1.2 uses downloadClient/downloadServer or downloadClientJar/downloadServerJar.
                   f.write("afterEvaluate { tasks.matching { it.name in ['%s', '%sJar'] }.all { t -> t.actions.clear(); t.doLast { def dest = t.outputs.files.singleFile; dest.parentFile.mkdirs(); new URL('%s').withInputStream { input -> dest.withOutputStream { out -> out << input } } } } }\n" % (task, task, url))
                   print(task, url)
+          from pathlib import Path
+          for p in Path('src').rglob('EarthGeography.java'):
+              s = p.read_text(encoding='utf-8')
+              p.write_text(s.replace(r'[\p{InCombiningDiacriticalMarks}]', r'[\\p{InCombiningDiacriticalMarks}]'), encoding='utf-8')
           PYFIX
       - name: Compilar
         working-directory: MundoReal_Forge_1_7_10
