@@ -12,7 +12,7 @@ jobs:
           distribution: temurin
           java-version: '8'
       - name: Extrair projeto
-        run: unzip -o MundoReal_Forge_1_7_10-v3.zip
+        run: unzip -o "$(ls -v MundoReal_Forge_1_7_10-v*.zip | tail -n 1)"
       - name: Instalar Gradle
         run: |
           curl -fL --retry 3 https://services.gradle.org/distributions/gradle-2.14.1-bin.zip -o /tmp/gradle.zip
