@@ -22,6 +22,18 @@ jobs:
           archive=$(find . -maxdepth 1 -name 'real-continents*.zip' -printf '%T@ %p\n' | sort -nr | head -1 | cut -d' ' -f2-)
           test -n "$archive"
           unzip -o "$archive"
+      - name: Corrigir acesso aos spawns
+        working-directory: real-continents-mod-1.15.2
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = next(Path('src').rglob('ModBiomes.java'))
+          s = p.read_text(encoding='utf-8')
+          s, n = re.subn(r'\.addSpawn\(\s*(EntityClassification\.\w+)\s*,\s*', r'.getSpawns(\1).add(', s)
+          p.write_text(s, encoding='utf-8')
+          print('Chamadas corrigidas:', n)
+          PY
       - name: Compilar
         working-directory: real-continents-mod-1.15.2
         run: gradle build --no-daemon --stacktrace
